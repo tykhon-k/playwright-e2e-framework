@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop - Products</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Products</h1>
+      <a id="cart-link" href="cart.html" aria-label="Cart">Cart (<span id="cart-count">0</span>)</a>
+    </header>
+
+    <main>
+      <ul id="product-list" class="products"></ul>
+    </main>
+
+    <script>
+      if (sessionStorage.getItem("auth") !== "1") window.location.href = "index.html";
+
+      const PRODUCTS = [
+        { id: "backpack", name: "Sauce Labs Backpack", price: 29.99 },
+        { id: "bike-light", name: "Sauce Labs Bike Light", price: 9.99 },
+        { id: "bolt-tee", name: "Sauce Labs Bolt T-Shirt", price: 15.99 },
+      ];
+
+      const getCart = () => JSON.parse(sessionStorage.getItem("cart") || "[]");
+      const setCart = (c) => sessionStorage.setItem("cart", JSON.stringify(c));
+      const renderCount = () => {
+        document.getElementById("cart-count").textContent = String(getCart().length);
+      };
+
+      const list = document.getElementById("product-list");
+      for (const p of PRODUCTS) {
+        const li = document.createElement("li");
+        li.className = "product";
+        li.dataset.productId = p.id;
+        li.innerHTML =
+          `<h2 class="product-name">${p.name}</h2>` +
+          `<span class="product-price">$${p.price.toFixed(2)}</span>` +
+          `<button class="add-to-cart" data-name="${p.name}">Add to cart</button>`;
+        list.appendChild(li);
+      }
+
+      list.addEventListener("click", (e) => {
+        const btn = e.target.closest(".add-to-cart");
+        if (!btn) return;
+        const name = btn.dataset.name;
+        let cart = getCart();
+        if (btn.classList.contains("added")) {
+          const i = cart.indexOf(name);
+          if (i > -1) cart.splice(i, 1);
+          btn.textContent = "Add to cart";
+          btn.classList.remove("added");
+        } else {
+          cart.push(name);
+          btn.textContent = "Remove";
+          btn.classList.add("added");
+        }
+        setCart(cart);
+        renderCount();
+      });
+
+      renderCount();
+    </script>
+  </body>
+</html>

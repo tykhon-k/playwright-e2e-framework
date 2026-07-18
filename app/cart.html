@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop - Cart</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Your cart</h1>
+      <a id="inventory-link" href="inventory.html">Continue shopping</a>
+    </header>
+
+    <main>
+      <ul id="cart-items" class="cart"></ul>
+      <p id="empty-cart" hidden>Your cart is empty.</p>
+      <button id="checkout-btn" type="button">Checkout</button>
+      <p id="checkout-done" class="success" role="status" hidden>Thank you, your order is confirmed.</p>
+    </main>
+
+    <script>
+      if (sessionStorage.getItem("auth") !== "1") window.location.href = "index.html";
+
+      const getCart = () => JSON.parse(sessionStorage.getItem("cart") || "[]");
+      const setCart = (c) => sessionStorage.setItem("cart", JSON.stringify(c));
+
+      function render() {
+        const cart = getCart();
+        const listEl = document.getElementById("cart-items");
+        listEl.innerHTML = "";
+        document.getElementById("empty-cart").hidden = cart.length > 0;
+        cart.forEach((name, index) => {
+          const li = document.createElement("li");
+          li.className = "cart-item";
+          li.innerHTML =
+            `<span class="cart-item-name">${name}</span>` +
+            `<button class="remove-item" data-index="${index}" aria-label="Remove ${name}">Remove</button>`;
+          listEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("cart-items").addEventListener("click", (e) => {
+        const btn = e.target.closest(".remove-item");
+        if (!btn) return;
+        const cart = getCart();
+        cart.splice(Number(btn.dataset.index), 1);
+        setCart(cart);
+        render();
+      });
+
+      document.getElementById("checkout-btn").addEventListener("click", () => {
+        setCart([]);
+        render();
+        document.getElementById("checkout-done").hidden = false;
+      });
+
+      render();
+    </script>
+  </body>
+</html>
